@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>ATS Result</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/static/resultstyle.css">
+</head>
+
+<body>
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Sidebar -->
+      <div class="col-md-3 sidebar d-none d-md-block">
+        <div class="brand"><i class="fas fa-file-search me-2"></i>RESUME-SCAN</div>
+        <nav class="nav flex-column">
+          <a class="nav-link" href="/"><i class="fas fa-home me-2"></i>Dashboard</a>
+          <a class="nav-link active" href="/results.html"><i class="fas fa-chart-bar me-2"></i>Results</a>
+          <a class="nav-link" href="/history.html"><i class="fas fa-folder-open me-2"></i> Stored Results</a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 p-4" id="mainContent">
+        <h3 class="mb-1">Analysis Results</h3>
+        <p class="text-muted mb-4">Your resume scan results</p>
+
+        <div class="section-card">
+    <h5>
+      
+        <i class="fas fa-file-pdf text-danger me-2"></i>
+        Resume Preview
+    </h5>
+
+    <button class="btn btn-primary mb-3" onclick="togglePreview()">
+        <i class="fas fa-eye me-2"></i>
+        Show Resume Preview
+    </button>
+
+    <div id="pdfPreviewContainer" style="display:none;">
+        <iframe
+            id="pdfFrame"
+            width="100%"
+            height="700"
+            style="border:none;border-radius:10px;">
+        </iframe>
+    </div>
+</div>
+        <div id="resultBody">
+          <p class="text-center text-muted">Loading…</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // PDF preview — only load when user explicitly clicks Show Preview
+    let previewLoaded = false;
+
+function togglePreview() {
+
+    const container =
+        document.getElementById("pdfPreviewContainer");
+
+    const frame =
+        document.getElementById("pdfFrame");
+
+    const btn =
+        event.target.closest("button");
+
+    if (container.style.display === "none") {
+
+        if (!previewLoaded) {
+
+            const pdfData =
+                localStorage.getItem("resumePdf");
+
+            if (pdfData) {
+                frame.src = pdfData;
+                previewLoaded = true;
+            }
+        }
+
+        container.style.display = "block";
+
+        btn.innerHTML =
+            '<i class="fas fa-eye-slash me-2"></i>Hide Resume Preview';
+
+    } else {
+
+        container.style.display = "none";
+
+        btn.innerHTML =
+            '<i class="fas fa-eye me-2"></i>Show Resume Preview';
+    }
+}
+
+    // ── Helpers ──────────────────────────────────────────────
+    function scoreColor(v) { return v >= 75 ? '#28a745' : v >= 50 ? '#ffc107' : '#dc3545'; }
+    function gradeText(v) { return v >= 75 ? '✅ Strong ATS Match' : v >= 50 ? '⚠️ Average – Needs Improvement' : '❌ Weak – Needs Major Improvement'; }
+    function barColor(v) { return v >= 75 ? '#28a745' : v >= 50 ? '#ffc107' : '#dc3545'; }
+    function badges(arr, cls) {
+      if (!arr || !arr.length) return '<span class="text-muted">None</span>';
+      return arr.map(s => `<span class="badge bg-${cls} me-1 mb-1">${s}</span>`).join('');
+    }
+
+    // ── Links section ─────────────────────────────────────────
+    function buildLinksHtml(r) {
+      const links = r.links || [];
+      const cats = r.links_categorized || {};
+      if (!links.length) return `
+    <div class="section-card">
+      <h5><i class="fas fa-link text-info me-2"></i>Links Found in Resume</h5>
+      <div class="alert alert-secondary mb-0">No links detected in this resume.</div>
+    </div>`;
+
+      function iconCls(cat) { return { github: 'github', linkedin: 'linkedin', portfolio: 'portfolio' }[cat] || 'other'; }
+      function iconTag(cat) {
+        if (cat === 'github') return '<i class="fab fa-github"></i>';
+        if (cat === 'linkedin') return '<i class="fab fa-linkedin-in"></i>';
+        if (cat === 'portfolio') return '<i class="fas fa-briefcase"></i>';
+        return '<i class="fas fa-globe"></i>';
+      }
+
+      let html = `<div class="section-card"><h5><i class="fas fa-link text-info me-2"></i>Links Found in Resume <span class="badge bg-info ms-2">${links.length}</span></h5>`;
+      ['github', 'linkedin', 'portfolio', 'other'].forEach(cat => {
+        const group = cats[cat] || [];
+        if (!group.length) return;
+        html += `<p class="text-muted small fw-bold mb-2 mt-3 text-uppercase" style="letter-spacing:.05em">${cat}</p>`;
+        group.forEach(lnk => {
+          const diff = lnk.display_text && lnk.display_text !== lnk.url;
+          html += `
+        <div class="link-card">
+          <div class="link-icon ${iconCls(cat)}">${iconTag(cat)}</div>
+          <div class="link-info">
+            <div class="link-display">${diff ? lnk.display_text : lnk.url}${lnk.hidden ? '<span class="hidden-badge">hidden link</span>' : ''}</div>
+            <div class="link-url">${lnk.url}</div>
+          </div>
+          <a class="link-open" href="${lnk.url}" target="_blank" rel="noopener">Open <i class="fas fa-external-link-alt ms-1" style="font-size:0.7rem"></i></a>
+        </div>`;
+        });
+      });
+      return html + '</div>';
+    }
+
+    // ── GitHub section ────────────────────────────────────────
+    function buildGithubHtml(githubResult) {
+      if (!githubResult || !githubResult.github_found) return '';
+
+      const analyses = githubResult.analyses || [];
+      const links = githubResult.links || [];
+
+      let html = `
+    <div class="section-card">
+      <h5><i class="fab fa-github me-2"></i>GitHub Project Analysis
+        <span class="badge ms-2" style="background:linear-gradient(135deg,#6a11cb,#2575fc);color:white;">${githubResult.github_score || 0}/100</span>
+      </h5>
+      <div class="alert alert-info py-2 mb-3">
+        <i class="fas fa-link me-1"></i>
+        <strong>${githubResult.total_analyzed || analyses.length || 0} link(s) analyzed:</strong>
+        <div class="mt-2">
+          ${links.map(l => `<a href="${l}" target="_blank" class="badge bg-primary text-white text-decoration-none me-2 mb-1"><i class="fab fa-github me-1"></i>${l.split('/').slice(-2).join('/')}</a>`).join('')}
+        </div>
+      </div>`;
+
+      analyses.forEach(a => {
+        if (a.error) {
+          html += `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>Could not analyze <strong>${a.url}</strong>: ${a.error}</div>`;
+          return;
+        }
+        const score = a.overall_score || 0;
+        const color = scoreColor(score);
+        const langs = a.languages ? Object.keys(a.languages).slice(0, 5).join(', ') : 'N/A';
+        const ai = a.ai_analysis || {};
+        const sections = ai.section_scores || {};
+
+        html += `
+      <div class="gh-repo-card">
+        <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+          <div>
+            <a href="${a.url}" target="_blank" class="fw-bold text-decoration-none fs-5" style="color:#6a11cb;">
+              <i class="fab fa-github me-2"></i>${a.repo_name || a.username || 'Repository'}
+            </a>
+            <div class="text-muted small mt-1">${a.description || ''}</div>
+          </div>
+          <div class="text-center ms-3">
+            <div class="gh-score-circle" style="border:7px solid ${color};color:${color};">${Math.round(score)}</div>
+            <div class="small text-muted mt-1 fw-semibold">Score</div>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3"><div class="mini-score"><div class="val text-warning"><i class="fas fa-star"></i> ${a.stars || 0}</div><div class="lbl">Stars</div></div></div>
+          <div class="col-6 col-md-3"><div class="mini-score"><div class="val text-info"><i class="fas fa-code-branch"></i> ${a.forks || 0}</div><div class="lbl">Forks</div></div></div>
+          <div class="col-6 col-md-3"><div class="mini-score"><div class="val text-success"><i class="fas fa-file-code"></i> ${a.files_analyzed || 0}</div><div class="lbl">Files</div></div></div>
+          <div class="col-6 col-md-3"><div class="mini-score"><div class="val text-primary" style="font-size:0.85rem;">${langs}</div><div class="lbl">Languages</div></div></div>
+        </div>
+
+        ${ai.summary ? `<div class="alert alert-light border py-2 mb-3" style="font-size:0.9rem;"><i class="fas fa-robot me-2 text-primary"></i><strong>AI:</strong> ${ai.summary}</div>` : ''}
+
+        ${Object.keys(sections).length ? `
+        <div class="mb-3">
+          <div class="fw-semibold small mb-2"><i class="fas fa-chart-bar me-1"></i>Scores</div>
+          ${Object.entries(sections).map(([k, v]) => {
+          const lbl = k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+          return `<div class="d-flex align-items-center mb-2">
+              <span class="text-muted small me-2" style="min-width:150px;">${lbl}</span>
+              <div class="sec-bar flex-grow-1"><div class="sec-bar-inner" style="width:${v}%;background:${barColor(v)}"></div></div>
+              <span class="ms-2 small fw-bold">${v}</span>
+            </div>`;
+        }).join('')}
+        </div>`: ''}
+
+        ${ai.strengths?.length ? `
+        <div class="mb-2">
+          <div class="fw-semibold small mb-1 text-success"><i class="fas fa-check-circle me-1"></i>Strengths</div>
+          ${ai.strengths.map(s => `<span class="badge bg-success me-1 mb-1" style="opacity:0.85">${s}</span>`).join('')}
+        </div>`: ''}
+
+        ${ai.improvements?.length ? `
+        <div class="mb-1">
+          <div class="fw-semibold small mb-1 text-warning"><i class="fas fa-lightbulb me-1"></i>Improvements</div>
+          ${ai.improvements.map(i => `<span class="badge bg-warning text-dark me-1 mb-1">${i}</span>`).join('')}
+        </div>`: ''}
+      </div>`;
+      });
+
+      return html + '</div>';
+    }
+
+    // ── Section score bars ────────────────────────────────────
+    function buildSectionBars(sections) {
+      if (!sections || !Object.keys(sections).length) return '';
+      return Object.entries(sections).map(([k, v]) => {
+        const lbl = k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        return `<div class="d-flex align-items-center mb-2">
+      <span class="text-muted small me-2" style="min-width:140px;">${lbl}</span>
+      <div class="sec-bar flex-grow-1"><div class="sec-bar-inner" style="width:${v}%;background:${barColor(v)}"></div></div>
+      <span class="ms-2 small fw-bold">${v}</span>
+    </div>`;
+      }).join('');
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  LOAD & RENDER
+    // ═══════════════════════════════════════════════════════
+    const stored = localStorage.getItem('atsResult');
+    if (!stored) {
+      document.getElementById('resultBody').innerHTML =
+        '<h4 class="text-center text-danger mt-5">No result found. <a href="/">Scan a resume first</a></h4>';
+    } else {
+      let raw = JSON.parse(stored);
+      if (!raw) {
+        document.getElementById('resultBody').innerHTML =
+          '<h4 class="text-center text-danger mt-5">Scan failed. <a href="/">Try again</a></h4>';
+      } else {
+        // Normalise: history page stores the whole API response object;
+        // scan page stores the full response too. Always unwrap to top-level shape.
+        // Shape from history viewResult(): { status, filename, analysis, github_result, scan_date }
+        // Shape from direct scan:          { status, mode, filename, analysis, github_result }
+        // We pass a unified object to renderAI / renderClassic.
+        let data;
+        if (raw.analysis) {
+          // Full response shape — use as-is
+          data = raw;
+        } else if (raw.overall_score !== undefined || raw.ats_score !== undefined) {
+          // Raw analysis object was stored directly (old history behaviour)
+          data = { status: 'success', mode: 'ai', analysis: raw, github_result: null };
+        } else {
+          data = raw;
+        }
+
+        // Determine mode: explicit mode field is most reliable.
+        // Fall back: if analysis has overall_score but no ats_score → AI.
+        //            if analysis has ats_score → classic.
+        const mode = data.mode
+          || (data.analysis && data.analysis.overall_score !== undefined && data.analysis.ats_score === undefined ? 'ai' : 'classic');
+        const isSuccess = data.status === 'success' || !!data.analysis;
+
+        if (!isSuccess) {
+          document.getElementById('resultBody').innerHTML =
+            '<h4 class="text-center text-danger mt-5">Scan failed. <a href="/">Try again</a></h4>';
+        } else if (mode === 'ai') {
+          renderAI(data);
+        } else {
+          renderClassic(data);
+        }
+      }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  CLASSIC
+    // ══════════════════════════════════════════════════
+    function renderClassic(data) {
+      const r = data.analysis || {};
+      const score = Number(r.ats_score) || 0;
+      const hasJD = r.has_jd === true;
+      const contact = r.contact || {};
+      const b = r.breakdown || {};
+      const email = contact.email || null;
+      const phone = contact.phone || null;
+      const kwMatch = Number(b.keyword_match) || 0;
+      const semSim = Number(b.semantic_similarity) || 0;
+      const contScore = Number(b.contact_score) || 0;
+
+      const grammarErrors = r.grammar_errors || [];
+      let grammarHtml = grammarErrors.length
+        ? `<table class="table table-bordered table-hover align-middle mb-0">
+        <thead class="table-dark"><tr><th>Wrong Text</th><th>Type</th><th>Suggestion</th><th>Message</th></tr></thead>
+        <tbody>${grammarErrors.map(e => `
+          <tr>
+            <td class="text-danger fw-bold">${e.incorrect || '—'}</td>
+            <td><span class="badge-type type-${e.type || 'grammar'}">${e.type || 'grammar'}</span></td>
+            <td class="text-success">${(e.suggestions || []).join(', ') || '—'}</td>
+            <td class="text-muted small">${e.message || ''}</td>
+          </tr>`).join('')}
+        </tbody></table>`
+        : '<div class="alert alert-success mb-0"><i class="fas fa-check-circle me-2"></i>No grammar mistakes found.</div>';
+
+      const breakdownHtml = hasJD ? `
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1"><span>Keyword Match <small class="text-muted">(50%)</small></span><span class="fw-bold">${kwMatch}%</span></div>
+      <div class="sec-bar"><div class="sec-bar-inner" style="width:${kwMatch}%;background:${barColor(kwMatch)}"></div></div>
+    </div>
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1"><span>Semantic Similarity <small class="text-muted">(40%)</small></span><span class="fw-bold">${semSim}%</span></div>
+      <div class="sec-bar"><div class="sec-bar-inner" style="width:${semSim}%;background:${barColor(semSim)}"></div></div>
+    </div>
+    <div>
+      <div class="d-flex justify-content-between mb-1"><span>Contact Info <small class="text-muted">(10%)</small></span><span class="fw-bold">${contScore}%</span></div>
+      <div class="sec-bar"><div class="sec-bar-inner" style="width:${contScore}%;background:${barColor(contScore)}"></div></div>
+    </div>`
+        : '<div class="alert alert-info mb-0"><i class="fas fa-info-circle me-2"></i>No Job Description provided — score based on resume quality. Paste a JD and re-scan for full ATS scoring.</div>';
+
+      document.getElementById('resultBody').innerHTML = `
+    <div class="text-center mb-4">
+      <div class="score-circle" style="background:${scoreColor(score)}">${score}%</div>
+      <h4>${gradeText(score)}</h4>
+      ${!hasJD ? '<p class="text-muted small">Resume Quality Score (no JD provided)</p>' : ''}
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="font-size:1.2rem"><span class="${email ? 'text-success' : 'text-danger'} ms-2">${email || 'Not found'}</span></div><div class="lbl">Email</div></div></div>
+      <div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="font-size:1.2rem"><span class="${phone ? 'text-success' : 'text-danger'} ms-2">${phone || 'Not found'}</span></div><div class="lbl">Phone</div></div></div>
+      <div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="font-size:1.2rem">${(r.skills || []).length}</div><div class="lbl">Skills Found</div></div></div>
+      <div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="font-size:1.2rem">${grammarErrors.length}</div><div class="lbl">Grammar Issues</div></div></div>
+    </div>
+
+    <div class="section-card">
+      <h5><i class="fas fa-address-card me-2 text-info"></i>Contact Info</h5>
+      <div class="row">
+        <div class="col-md-6"><strong>Email:</strong><span class="${email ? 'text-success' : 'text-danger'} ms-2">${email || 'Not found'}</span> </div>
+        <div class="col-md-6"><strong>Phone:</strong><span class="${phone ? 'text-success' : 'text-danger'} ms-2">${phone || 'Not found'}</span> </div>
+      </div>
+    </div>
+
+    ${buildLinksHtml(r)}
+
+    ${hasJD ? `<div class="row g-3 mb-3">
+      <div class="col-md-6"><div class="section-card h-100"><h5><i class="fas fa-check-circle text-success me-2"></i>Matched Skills</h5>${badges(r.matched_skills, 'success')}</div></div>
+      <div class="col-md-6"><div class="section-card h-100"><h5><i class="fas fa-times-circle text-danger me-2"></i>Missing Skills</h5>${badges(r.missing_skills, 'danger')}</div></div>
+    </div>`: ''}
+
+    <div class="section-card">
+      <h5><i class="fas fa-lightbulb text-primary me-2"></i>All Skills Found</h5>
+      ${badges(r.skills, 'primary')}
+    </div>
+
+    <div class="section-card">
+      <h5><i class="fas fa-chart-line me-2 text-info"></i>Score Breakdown</h5>
+      ${breakdownHtml}
+    </div>
+
+    <div class="section-card">
+      <h5><i class="fas fa-spell-check text-danger me-2"></i>Grammar &amp; Spelling
+        ${grammarErrors.length ? `<span class="badge bg-danger ms-2">${grammarErrors.length} found</span>` : '<span class="badge bg-success ms-2">Clean</span>'}
+      </h5>
+      ${grammarHtml}
+    </div>
+<!--
+    <div class="section-card">
+      <h5><i class="fas fa-file-alt me-2"></i>Resume Text Preview</h5>
+      <div class="bg-light p-3 rounded" style="max-height:320px;overflow-y:auto;white-space:pre-wrap;font-size:0.85rem;line-height:1.6;">${(r.raw_text || 'No preview available').replace(/</g, '&lt;')}</div>
+    </div> -->
+
+    <div class="text-center mt-4 mb-5">
+      <a href="/" class="btn btn-primary me-2"><i class="fas fa-arrow-left me-2"></i>Scan Another Resume</a>
+      <button onclick="window.print()" class="btn btn-secondary"><i class="fas fa-print me-2"></i>Print Results</button>
+    </div>`;
+    }
+
+    // ══════════════════════════════════════════════════
+    //  AI
+    // ══════════════════════════════════════════════════
+    function renderAI(data) {
+      const r = data.analysis || {};
+      const githubResult = data.github_result;
+      const overall = Number(r.overall_score) || 0;
+      const ats = Number(r.ats_score) || 0;
+      const match = r.match_score != null ? Number(r.match_score) : null;
+      const hasGithub = githubResult?.github_found && (githubResult?.github_score || 0) > 0;
+      const ghScore = githubResult?.github_score || 0;
+
+      const grammarRows = (r.grammar_issues || []).map(g => `
+    <tr>
+      <td class="text-danger fw-bold">${g.text || '—'}</td>
+      <td><span class="badge-type type-${g.type || 'grammar'}">${g.type || 'grammar'}</span></td>
+      <td class="text-success">${g.suggestion || '—'}</td>
+    </tr>`).join('');
+      const grammarHtml = grammarRows
+        ? `<table class="table table-bordered table-hover mb-0"><thead class="table-dark"><tr><th>Wrong Text</th><th>Type</th><th>Suggestion</th></tr></thead><tbody>${grammarRows}</tbody></table>`
+        : '<div class="alert alert-success mb-0"><i class="fas fa-check-circle me-2"></i>No grammar issues detected.</div>';
+
+      document.getElementById('resultBody').innerHTML = `
+    <div class="text-center mb-2">
+      <span class="ai-mode-badge"><i class="fas fa-robot me-1"></i>AI Analysis via OpenRouter ${r.model_used ? '· ' + r.model_used : ''}</span>
+    </div>
+
+    <!-- Score circle -->
+    <div class="text-center mb-3">
+      <div class="score-circle" style="background:${scoreColor(overall)}">${overall}%</div>
+      <h4>${gradeText(overall)}</h4>
+      ${r.github_score_blended ? '<p class="text-muted small">Blended Score: 80% Resume + 20% GitHub</p>' : ''}
+    </div>
+
+    <!-- GitHub score badge -->
+    ${hasGithub ? `
+    <div class="text-center mb-4">
+      <div class="d-inline-block px-4 py-2 rounded-3" style="background:linear-gradient(135deg,#6a11cb,#2575fc);color:white;">
+        <i class="fab fa-github me-2"></i><strong>GitHub Score:</strong>
+        <span class="ms-2 fs-5">${Math.round(ghScore)}</span>/100
+      </div>
+      <div class="text-muted small mt-2"><i class="fas fa-info-circle me-1"></i>Final score blends Resume (80%) + GitHub (20%)</div>
+    </div>`: ''}
+
+    <!-- Mini scores -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="color:${scoreColor(ats)}">${ats}%</div><div class="lbl">ATS Score</div></div></div>
+      ${match != null ? `<div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="color:${scoreColor(match)}">${match}%</div><div class="lbl">JD Match</div></div></div>` : ''}
+      <div class="col-6 col-md-3"><div class="mini-score"><div class="val">${r.experience_years != null ? r.experience_years + ' yrs' : 'N/A'}</div><div class="lbl">Experience</div></div></div>
+      ${hasGithub ? `<div class="col-6 col-md-3"><div class="mini-score"><div class="val" style="color:#6a11cb;font-size:1.4rem">${Math.round(ghScore)}</div><div class="lbl"><i class="fab fa-github me-1"></i>GitHub</div></div></div>` : ''}
+    </div>
+
+    <!-- Contact -->
+    <div class="section-card">
+      <h5><i class="fas fa-address-card me-2 text-info"></i>Candidate Info</h5>
+      <div class="row">
+        <div class="col-md-4"><strong>Name:</strong> ${r.candidate_name || 'Not found'}</div>
+        <div class="col-md-4"><strong>Email:</strong> <span class="text-success">${r.email || r.contact?.email || 'Not found'}</span></div>
+        <div class="col-md-4"><strong>Phone:</strong> <span class="text-success">${r.phone || r.contact?.phone || 'Not found'}</span></div>
+      </div>
+    </div>
+
+    ${buildLinksHtml(r)}
+
+    ${r.summary ? `<div class="section-card"><h5><i class="fas fa-user-tie me-2 text-primary"></i>AI Summary</h5><p class="mb-0 text-muted">${r.summary}</p></div>` : ''}
+
+    <!-- Skills -->
+    <div class="row g-3 mb-3">
+      <div class="col-md-6"><div class="section-card h-100">
+        <h5><i class="fas fa-code text-primary me-2"></i>Top Skills</h5>${badges(r.top_skills, 'primary')}
+      </div></div>
+      <div class="col-md-6"><div class="section-card h-100">
+        <h5><i class="fas fa-check-circle text-success me-2"></i>Matched Keywords</h5>
+        ${badges(r.matched_keywords, 'success')}
+        ${r.missing_keywords?.length ? `<hr><h5 class="mt-2"><i class="fas fa-times-circle text-danger me-2"></i>Missing</h5>${badges(r.missing_keywords, 'danger')}` : ''}
+      </div></div>
+    </div>
+
+    <!-- Strengths / Improvements -->
+    <div class="row g-3 mb-3">
+      ${(r.strengths || []).length ? `<div class="col-md-6"><div class="section-card h-100"><h5><i class="fas fa-thumbs-up text-success me-2"></i>Strengths</h5>${(r.strengths || []).map(s => `<div class="point-item"><span class="text-success">✅</span><span>${s}</span></div>`).join('')}</div></div>` : ''}
+      ${(r.improvements || []).length ? `<div class="col-md-6"><div class="section-card h-100"><h5><i class="fas fa-lightbulb text-warning me-2"></i>Improvements</h5>${(r.improvements || []).map(s => `<div class="point-item"><span class="text-warning">💡</span><span>${s}</span></div>`).join('')}</div></div>` : ''}
+    </div>
+
+    <!-- Section scores -->
+    ${Object.keys(r.section_scores || {}).length ? `<div class="section-card"><h5><i class="fas fa-chart-bar text-info me-2"></i>Section Scores</h5>${buildSectionBars(r.section_scores)}</div>` : ''}
+
+    <!-- GitHub analysis -->
+    ${buildGithubHtml(githubResult)}
+
+    <!-- Grammar -->
+    <div class="section-card">
+      <h5><i class="fas fa-spell-check text-danger me-2"></i>Grammar Issues (AI detected)</h5>
+      ${grammarHtml}
+    </div>
+
+    <!-- Education -->
+    ${r.education ? `<div class="section-card"><h5><i class="fas fa-graduation-cap me-2 text-info"></i>Education</h5><p class="mb-0">${r.education}</p></div>` : ''}
+
+    <!-- Raw text 
+    <div class="section-card">
+      <h5><i class="fas fa-file-alt me-2"></i>Resume Text Preview</h5>
+      <div class="bg-light p-3 rounded" style="max-height:300px;overflow-y:auto;white-space:pre-wrap;font-size:0.85rem;">${(r.raw_text || 'No preview available').replace(/</g, '&lt;')}</div>
+    </div>-->
+
+    <!-- Debug -->
+    ${r.model_used ? `<div class="section-card"><h5><i class="fas fa-bug me-2"></i>Debug Info</h5>
+      <div class="debug-box">
+        Model: ${r.model_used}<br>
+        GitHub Analyzed: ${hasGithub ? 'Yes' : 'No'}<br>
+        ${hasGithub ? `GitHub Score: ${ghScore}<br>Score Blended: ${r.github_score_blended ? 'Yes' : 'No'}<br>` : ''}
+        Parse Error: ${r.parse_error || 'None'}
+      </div></div>`: ''}
+
+    <div class="text-center mt-4 mb-5">
+      <a href="/" class="btn btn-primary me-2"><i class="fas fa-arrow-left me-2"></i>Scan Another Resume</a>
+      <button onclick="window.print()" class="btn btn-secondary"><i class="fas fa-print me-2"></i>Print Results</button>
+    </div>`;
+    }
+  </script>
+</body>
+
+</html>

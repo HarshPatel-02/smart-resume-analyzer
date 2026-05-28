@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Scanner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/indexstyle.css">
+</head>
+
+<body>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45);
+     z-index:9999; align-items:center; justify-content:center; flex-direction:column;">
+    <div class="spinner-border text-light" style="width:3.5rem;height:3.5rem;" role="status"></div>
+    <p id="loadingMsg" style="color:white;margin-top:16px;font-size:1.1rem;">Scanning resume…</p>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Sidebar -->
+      <div class="col-md-3 sidebar d-none d-md-block">
+        <div class="brand"><i class="fas fa-file-search me-2"></i>RESUME-SCAN</div>
+        <nav class="nav flex-column">
+          <a class="nav-link active" href="/"><i class="fas fa-home me-2"></i>Dashboard</a>
+          <a class="nav-link" href="/results.html"><i class="fas fa-chart-bar me-2"></i>Results</a>
+          <a class="nav-link" href="/history.html"><i class="fas fa-folder-open me-2"></i> Stored Results</a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 p-4">
+        <h3 class="mb-1">Resume Scanner</h3>
+        <p class="text-muted mb-4">Upload your resume and choose a scan mode.</p>
+
+        <div class="card shadow-sm">
+          <div class="card-body p-4 p-md-5">
+
+            <!-- ── Scan Mode Toggle ── -->
+            <div class="mb-4">
+              <label class="form-label fw-bold">Scan Mode</label>
+              <div class="d-flex gap-3">
+                <button class="mode-btn active" id="btn-classic" onclick="setMode('classic')">
+                  <i class="fas fa-cogs me-1"></i> Classic ATS
+                </button>
+                <button class="mode-btn" id="btn-ai" onclick="setMode('ai')">
+                  <i class="fas fa-robot me-1"></i> AI Scan
+                  <span class="ai-badge">OpenRouter</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ── AI Model selector (shown only in AI mode) ── -->
+            <div id="modelSection" class="mb-4" style="display:none;">
+              <label class="form-label fw-bold">AI Model</label>
+              <select id="aiModel" class="form-select">
+                <option value="claude-sonnet">Claude Sonnet 4.5 (Anthropic) — Recommended</option>
+                <option value="gpt-4o">GPT-4o (OpenAI)</option>
+                <option value="gemini-flash">Gemini 2.0 Flash (Google)</option>
+                <option value="llama-3">Llama 3.3 70B (Meta)</option>
+                <option value="mistral">Mistral Large</option>
+                <option value="deepseek">Deepseek V4 Flash</option>
+
+              </select>
+              <div class="form-text">
+                <i class="fas fa-info-circle me-1"></i>
+                The API key is configured in <code>.env</code> on the server
+                (<code>OPENROUTER_APIKEY=sk-or-…</code>).
+              </div>
+            </div>
+
+            <!-- ── File Upload ── -->
+            <div class="upload-area mb-4" onclick="document.getElementById('resumeFile').click()">
+              <i class="fas fa-cloud-upload-alt fa-4x mb-3 text-primary"></i>
+              <h5>Choose Resume File</h5>
+              <p class="text-muted small">PDF or DOCX · Click to browse</p>
+              <input type="file" id="resumeFile" accept=".pdf,.docx" class="form-control mt-3" style="display:none"
+                onchange="showFileName(this)">
+            </div>
+            <div id="fileNameBadge" class="alert alert-info py-2 d-none">
+              <i class="fas fa-file-alt me-2"></i><span id="fileNameText"></span>
+            </div>
+
+            <!-- ── Job Role ── -->
+            <div class="mb-3">
+              <label class="form-label fw-bold">Job Role</label>
+              <div class="input-group mb-2">
+                <select id="jobRole" class="form-select">
+                  <option value="">Select Job Role</option>
+                  <option value="Python Developer">Python Developer</option>
+                  <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                  <option value="Flutter Developer">Flutter Developer</option>
+                  <option value="Full Stack Developer">Full Stack Developer</option>
+                </select>
+                <button type="button" class="btn btn-primary" onclick="showAddRole()">
+                  <i class="fas fa-plus"></i> Add
+                </button>
+              </div>
+              <div id="addRoleDiv" style="display:none;">
+                <div class="input-group">
+                  <input type="text" id="newRole" class="form-control" placeholder="Enter New Job Role">
+                  <button type="button" class="btn btn-success" onclick="addRole()">Save Role</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Job Description ── -->
+            <div class="mb-4">
+              <label class="form-label fw-bold">Job Description</label>
+              <textarea id="jobDescription" rows="6" class="form-control"
+                placeholder="Paste full job description here…"></textarea>
+            </div>
+
+            <!-- ── Scan Button ── -->
+            <button onclick="startScan()" class="btn btn-success btn-lg w-100" id="scanBtn">
+              <i class="fas fa-magic me-2"></i>Scan Resume Now
+            </button>
+            <!-- ── GitHub Analysis Toggle ── -->
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'classic';
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btn-classic').classList.toggle('active', mode === 'classic');
+      document.getElementById('btn-ai').classList.toggle('active', mode === 'ai');
+      document.getElementById('modelSection').style.display = mode === 'ai' ? 'block' : 'none';
+      document.getElementById('githubToggleSection').style.display = mode === 'ai' ? 'block' : 'none';
+      document.getElementById('scanBtn').innerHTML = mode === 'ai'
+        ? '<i class="fas fa-robot me-2"></i>AI Scan Resume'
+        : '<i class="fas fa-magic me-2"></i>Scan Resume Now';
+    }
+
+    function showFileName(input) {
+      if (input.files[0]) {
+        document.getElementById('fileNameText').textContent = input.files[0].name;
+        document.getElementById('fileNameBadge').classList.remove('d-none');
+      }
+    }
+
+    function showAddRole() { document.getElementById('addRoleDiv').style.display = 'block'; }
+
+    function addRole() {
+      const newRole = document.getElementById('newRole').value.trim();
+      if (!newRole) { alert('Enter a Job Role'); return; }
+      const select = document.getElementById('jobRole');
+      const option = document.createElement('option');
+      option.value = newRole; option.text = newRole;
+      select.add(option); select.value = newRole;
+      document.getElementById('newRole').value = '';
+      document.getElementById('addRoleDiv').style.display = 'none';
+      alert('Job Role Added Successfully!');
+    }
+
+    function showLoading(msg) {
+      document.getElementById('loadingMsg').textContent = msg;
+      document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+    function hideLoading() {
+      document.getElementById('loadingOverlay').style.display = 'none';
+    }
+    async function startScan() {
+      const fileInput = document.getElementById('resumeFile');
+      const jd = document.getElementById('jobDescription').value.trim();
+      const githubToggle = document.getElementById('githubToggle');
+      const analyzeGH = githubToggle ? githubToggle.checked : false;
+
+      const file = fileInput.files[0];
+
+      // Always clear old PDF so result page never shows a stale preview
+      localStorage.removeItem("resumePdf");
+
+      if (file.type === "application/pdf") {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          localStorage.setItem("resumePdf", e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      if (!fileInput.files[0]) {
+        alert('Please upload a resume file!');
+        return;
+      }
+
+      if (currentMode === 'classic' && !jd) {
+        alert('Please enter a Job Description!');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('job_description', jd);
+
+      let endpoint = '/scan-resume';
+      let loadMsg = 'Running classic ATS scan…';
+
+      if (currentMode === 'ai') {
+        endpoint = '/ai-scan-resume';
+
+        const aiModel = document.getElementById('aiModel').value;
+        formData.append('model', aiModel);
+        formData.append('analyze_github', analyzeGH ? 'true' : 'false');
+
+
+        loadMsg = analyzeGH
+          ? '🤖 AI scanning resume + analyzing GitHub projects… (this may take 30-60 sec)'
+          : 'AI is analysing your resume via OpenRouter…';
+      }
+
+      showLoading(loadMsg);
+      document.getElementById('scanBtn').disabled = true;
+
+      try {
+       
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: formData
+        });
+
+        //Handle non-OK responses
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+          throw new Error(errorData.detail || `Server error: ${response.status}`);
+        }
+
+        // Parse and validate JSON
+        const data = await response.json();
+        
+
+        // Check for null/empty response
+        if (!data) {
+          throw new Error('Server returned empty response');
+        }
+
+        // Check status safely
+        if (data.status === 'success') {
+          // localStorage.setItem('atsResult', JSON.stringify(data));
+          localStorage.setItem('atsResult', JSON.stringify(data));
+
+          let history =
+            JSON.parse(localStorage.getItem('resumeHistory')) || [];
+
+          history.unshift({
+            id: Date.now(),
+            filename: fileInput.files[0].name,
+            score:
+              data.analysis?.overall_score ||
+              data.analysis?.ats_score ||
+              0,
+            date: new Date().toLocaleString(),
+            result: data
+          });
+
+          localStorage.setItem(
+            'resumeHistory',
+            JSON.stringify(history)
+          );
+
+          setTimeout(() => {
+            hideLoading();
+            window.location.href = '/results.html';
+          }, 500);
+        } else {
+          throw new Error(data.detail || data.message || 'Scan failed');
+        }
+
+      } catch (err) {
+        hideLoading();
+    
+        alert(
+          '❌ Scan Failed!\n\n' +
+          'Error: ' + err.message + '\n\n' +
+          'Check browser console (F12) for details.'
+        );
+
+      } finally {
+        document.getElementById('scanBtn').disabled = false;
+      }
+    }
+  </script>
+
+</body>
+
+</html>

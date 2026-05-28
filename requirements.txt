@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+PyMuPDF          # Best for PDF text extraction
+python-docx
+spacy
+scikit-learn
+pydantic
+language-tool-python
+pyspellchecker

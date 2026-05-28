@@ -1,0 +1,271 @@
+ body {
+      background: #f0f2f5;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+   /* ── Sidebar ── */
+    .sidebar {
+      background: linear-gradient(180deg, #6a11cb 0%, #2575fc 100%);
+      color: white;
+      min-height: 100vh;
+      padding-top: 20px;
+    }
+
+    .sidebar .brand {
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 10px 20px 30px;
+      letter-spacing: 1px;
+    }
+
+    .nav-link {
+      color: white !important;
+      padding: 12px 20px;
+      margin: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(255, 255, 255, .2);
+    }
+
+    .score-circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      font-weight: 700;
+      margin: 24px auto;
+      border: 14px solid #fff;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      color: #fff;
+    }
+
+    .mini-score {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .mini-score .val {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .mini-score .lbl {
+      font-size: 0.78rem;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .section-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+    }
+
+    .section-card h5 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .badge-type {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .type-spelling {
+      background: #fff3cd;
+      color: #e67e00;
+      border: 1px solid #f0ad4e;
+    }
+
+    .type-grammar {
+      background: #fde8e8;
+      color: #c0392b;
+      border: 1px solid #e74c3c;
+    }
+
+    .type-style {
+      background: #f3e8ff;
+      color: #8e44ad;
+      border: 1px solid #9b59b6;
+    }
+
+    .type-typo {
+      background: #e8f4fd;
+      color: #2980b9;
+      border: 1px solid #3498db;
+    }
+
+    .sec-bar {
+      height: 8px;
+      border-radius: 10px;
+      background: #e9ecef;
+      margin-top: 6px;
+    }
+
+    .sec-bar-inner {
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    .point-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      font-size: 0.93rem;
+    }
+
+    .point-icon {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .ai-mode-badge {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      font-size: 0.78rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    /* ── Link cards ── */
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #e9ecef;
+      margin-bottom: 8px;
+      background: #fafafa;
+    }
+
+    .link-card:hover {
+      background: #f0f4ff;
+      border-color: #6a11cb33;
+    }
+
+    .link-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .link-icon.github {
+      background: #24292e;
+      color: white;
+    }
+
+    .link-icon.linkedin {
+      background: #0077b5;
+      color: white;
+    }
+
+    .link-icon.portfolio {
+      background: #e91e63;
+      color: white;
+    }
+
+    .link-icon.other {
+      background: #6c757d;
+      color: white;
+    }
+
+    .link-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .link-display {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-url {
+      font-size: 0.78rem;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden-badge {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffc107;
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 20px;
+      margin-left: 6px;
+    }
+
+    .link-open {
+      font-size: 0.8rem;
+      color: #6a11cb;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .link-open:hover {
+      text-decoration: underline;
+    }
+
+    /* ── GitHub repo card ── */
+    .gh-repo-card {
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      background: #f8f9fa;
+    }
+
+    .gh-score-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .debug-box {
+      background: #1e1e1e;
+      color: #00ff88;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.78rem;
+      font-family: monospace;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 18px;
+    }

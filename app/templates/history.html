@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stored Results</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/static/historystyle.css">
+
+</head>
+<body>
+
+<div class="container-fluid">
+<div class="row">
+
+<!-- Sidebar -->
+<div class="col-md-3 sidebar d-none d-md-block">
+    <div class="brand">
+        <i class="fas fa-file-search me-2"></i>RESUME-SCAN
+    </div>
+    <nav class="nav flex-column">
+        <a class="nav-link" href="/">
+            <i class="fas fa-home me-2"></i>Dashboard
+        </a>
+        <a class="nav-link" href="/results.html">
+            <i class="fas fa-chart-bar me-2"></i>Results
+        </a>
+        <a class="nav-link active" href="/history.html">
+            <i class="fas fa-folder-open me-2"></i>Stored Results
+        </a>
+    </nav>
+</div>
+
+<!-- Main -->
+<div class="col-md-9 p-4">
+
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h3 class="mb-1">
+                    <i class="fas fa-folder-open text-primary me-2"></i>
+                    Stored Resume Results
+                </h3>
+                <p class="text-muted mb-0">View previously scanned resumes</p>
+            </div>
+        </div>
+        <hr>
+        <input
+            type="text"
+            id="searchBox"
+            class="form-control search-box"
+            placeholder="Search by file name..."
+            oninput="filterHistory()">
+    </div>
+
+    <!-- Loading spinner -->
+    <div id="loadingBox" class="empty-box">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p class="text-muted">Loading results...</p>
+    </div>
+
+    <div id="historyContainer"></div>
+
+</div>
+</div>
+</div>
+
+<script>
+
+let allHistory = [];   // holds data from API
+
+// ── Fetch from backend API ──────────────────────────────
+async function loadHistory() {
+    try {
+        const res  = await fetch('/api/history');
+        if (!res.ok) throw new Error('API error ' + res.status);
+        allHistory = await res.json();
+    } catch(e) {
+        allHistory = [];
+        
+    }
+    document.getElementById('loadingBox').style.display = 'none';
+    filterHistory();
+}
+
+// ── Filter by search box ────────────────────────────────
+function filterHistory() {
+    const search = document.getElementById('searchBox').value.toLowerCase();
+    const filtered = allHistory.filter(item =>
+        (item.filename || '').toLowerCase().includes(search)
+    );
+    renderHistory(filtered);
+}
+
+// ── Render cards ────────────────────────────────────────
+function renderHistory(list) {
+    const container = document.getElementById('historyContainer');
+
+    if (!list || list.length === 0) {
+        container.innerHTML = `
+        <div class="empty-box">
+            <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+            <h4>No Stored Results</h4>
+            <p class="text-muted">Scan a resume first.</p>
+        </div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(item => `
+        <div class="history-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+                <div class="d-flex align-items-center">
+                    <div class="file-icon me-3">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">${item.filename}</h5>
+                        <div class="text-muted small">
+                            <i class="fas fa-calendar-alt me-1"></i>${item.date}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 mt-md-0">
+                    <span class="score-badge ${getScoreClass(item.score)}">
+                        ATS Score: ${item.score ?? 'N/A'}%
+                    </span>
+                </div>
+
+            </div>
+            <hr>
+            <div class="d-flex gap-2 flex-wrap">
+
+                <button class="btn btn-primary" onclick="viewResult('${item.id}')">
+                    <i class="fas fa-eye me-2"></i>View Result
+                </button>
+
+                ${item.stored_filename ? `
+                <a class="btn btn-outline-secondary"
+                   href="/api/resume/${item.stored_filename}"
+                   target="_blank">
+                    <i class="fas fa-file-pdf me-2"></i>View Resume
+                </a>` : ''}
+
+            </div>
+        </div>
+    `).join('');
+}
+
+// ── Open result in results page ─────────────────────────
+async function viewResult(id) {
+    try {
+        const res  = await fetch(`/api/result/${id}`);
+        if (!res.ok) throw new Error('Not found');
+        const data = await res.json();
+        // Store the FULL result object so result.html can access status, mode, github_result etc.
+        // Also clear the PDF preview so the old uploaded PDF doesn't show for a different resume.
+        localStorage.removeItem('resumePdf');
+        localStorage.setItem('atsResult', JSON.stringify(data));
+        window.location.href = '/results.html';
+    } catch(e) {
+        alert('Could not load result: ' + e.message);
+    }
+}
+
+// ── Score colour helper ─────────────────────────────────
+function getScoreClass(score) {
+    if (score >= 75) return 'score-good';
+    if (score >= 50) return 'score-medium';
+    return 'score-low';
+}
+
+// ── Boot ────────────────────────────────────────────────
+loadHistory();
+
+</script>
+</body>
+</html>
