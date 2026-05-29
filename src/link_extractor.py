@@ -1,8 +1,3 @@
-"""
-link_extractor.py
-Extracts ALL links from PDF and DOCX — including hidden hyperlinks
-where the visible text is different from the URL (e.g. "My GitHub" → github.com/user).
-"""
 import re
 from typing import Optional
 

@@ -421,9 +421,10 @@ async def analyze_github_from_resume(
         }
 
     analyses = []
-    for link_info in enumerate(links[:3], 1):  # max 3 links
+    for link_info in links[:3]:  # max 3 links
         
         parts = link_info['parts']
+
         try:
             if link_info['type'] == 'repository':
                 owner, repo = parts[0], parts[1]
