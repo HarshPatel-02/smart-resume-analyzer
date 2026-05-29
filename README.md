@@ -1,4 +1,3 @@
-# smart-resume-analyzer
 # 🚀 Smart Resume Analyzer
 
 AI-powered Resume Analyzer with ATS scoring, grammar checking, and GitHub project analysis.
