@@ -35,7 +35,8 @@ AVAILABLE_MODELS = {
     "gemini-flash":   "google/gemini-2.0-flash-001",
     "llama-3":        "meta-llama/llama-3.3-70b-instruct",
     "mistral":        "mistralai/mistral-large",
-    "deepseek":       "deepseek/deepseek-v4-flash"
+    "deepseek":       "deepseek/deepseek-v4-flash",
+    "Kimi K2.6":      "moonshotai/kimi-k2.6"
 }
 
 # Fallback result template
