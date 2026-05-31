@@ -5,6 +5,7 @@ import asyncio
 import os
 from typing import List, Dict, Optional
 
+from src.openrouter import ai_scan_resume
 # ── Load GitHub token from .env ──
 def _get_github_token() -> str:
     token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -219,7 +220,6 @@ async def ai_analyze_code(
 ) -> Dict:
     """Send collected code to OpenRouter for AI review."""
     
-    from src.openrouter import ai_scan_resume
 
     # Build a text block from files
     code_block = ""

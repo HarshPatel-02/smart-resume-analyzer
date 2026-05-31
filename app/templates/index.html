@@ -86,42 +86,6 @@
             <div id="fileNameBadge" class="alert alert-info py-2 d-none">
               <i class="fas fa-file-alt me-2"></i><span id="fileNameText"></span>
             </div>
-
-            <!-- ── Job Role ── -->
-            <div class="mb-3">
-              <label class="form-label fw-bold">Job Role</label>
-              <div class="input-group mb-2">
-                <select id="jobRole" class="form-select">
-                  <option value="">Select Job Role</option>
-                  <option value="Python Developer">Python Developer</option>
-                  <option value="Machine Learning Engineer">Machine Learning Engineer</option>
-                  <option value="Flutter Developer">Flutter Developer</option>
-                  <option value="Full Stack Developer">Full Stack Developer</option>
-                </select>
-                <button type="button" class="btn btn-primary" onclick="showAddRole()">
-                  <i class="fas fa-plus"></i> Add
-                </button>
-              </div>
-              <div id="addRoleDiv" style="display:none;">
-                <div class="input-group">
-                  <input type="text" id="newRole" class="form-control" placeholder="Enter New Job Role">
-                  <button type="button" class="btn btn-success" onclick="addRole()">Save Role</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- ── Job Description ── -->
-            <div class="mb-4">
-              <label class="form-label fw-bold">Job Description</label>
-              <textarea id="jobDescription" rows="6" class="form-control"
-                placeholder="Paste full job description here…"></textarea>
-            </div>
-
-            <!-- ── Scan Button ── -->
-            <button onclick="startScan()" class="btn btn-success btn-lg w-100" id="scanBtn">
-              <i class="fas fa-magic me-2"></i>Scan Resume Now
-            </button>
-            <!-- ── GitHub Analysis Toggle ── -->
             <div class="mb-4" id="githubToggleSection" style="display:none;">
               <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
                 <div class="d-flex align-items-center justify-content-between">
@@ -144,6 +108,812 @@
                 </div>
               </div>
             </div>
+            <!-- ── Job Role ── -->
+            <div class="mb-3">
+              <label class="form-label fw-bold">Job Role</label>
+              <div class="input-group mb-2">
+                <select id="jobRole" class="form-select">
+                  <option value="">Select Job Role</option>
+                  <option value="Python Developer">Python Developer</option>
+                  <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                  <option value="Flutter Developer">Flutter Developer</option>
+                  <option value="Full Stack Developer">Full Stack Developer</option>
+                </select>
+                <button type="button" class="btn btn-primary" onclick="showAddRole()">
+                  <i class="fas fa-plus"></i> Add
+                </button>
+              </div>
+              <div id="addRoleDiv" style="display:none;">
+                <div class="input-group">
+                  <input type="text" id="newRole" class="form-control" placeholder="Enter New Job Role">
+                  <button type="button" class="btn btn-success" onclick="addRole()">Save Role</button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-4" id="githubToggleSection" style="display:none;">
+              <div class="section-card p-3" style="border-radius:12px; background:#f3e8ff; border:2px solid #c084fc;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center">
+                      <i class="fab fa-github me-2 fs-5 text-primary"></i>
+                      <strong>Analyze GitHub Projects</strong>
+                    </div>
+                    <div class="text-muted small mt-1">
+                      AI will scan code from GitHub links in your resume
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mb-0 ms-3">
+                    <input class="form-check-input" type="checkbox" id="githubToggle"
+                      style="width:3rem; height:1.5rem; cursor:pointer;">
+                    <label class="form-check-label ms-2" for="githubToggle" id="toggleLabel">
+                      <span class="badge bg-secondary">OFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- ── Job Description ── -->
+            <div class="mb-4">
+              <label class="form-label fw-bold">Job Description</label>
+              <textarea id="jobDescription" rows="6" class="form-control"
+                placeholder="Paste full job description here…"></textarea>
+            </div>
+
+            <!-- ── Scan Button ── -->
+            <button onclick="startScan()" class="btn btn-success btn-lg w-100" id="scanBtn">
+              <i class="fas fa-magic me-2"></i>Scan Resume Now
+            </button>
+            <!-- ── GitHub Analysis Toggle ── -->
 
           </div>
         </div>

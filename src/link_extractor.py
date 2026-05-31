@@ -1,6 +1,6 @@
 import re
 from typing import Optional
-
+import fitz
 URL_REGEX = re.compile(
     r'(https?://[^\s\)\]\>\,]+|'
     r'(?:github|linkedin|gitlab|portfolio|behance|dribbble)\.com/[^\s\)\]\>\,]+)',
@@ -23,7 +23,7 @@ def extract_links_from_pdf(file_path: str) -> list[dict]:
     'annotation' = hidden hyperlink (visible text ≠ URL, e.g. "My Portfolio")
     'plain_text' = URL typed directly in the resume text
     """
-    import fitz
+    
 
     doc     = fitz.open(file_path)
     results = []
