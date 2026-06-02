@@ -32,7 +32,7 @@ OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 AVAILABLE_MODELS = {
     "claude-sonnet":  "anthropic/claude-sonnet-4-5",
     "gpt-4o":         "openai/gpt-4o",
-    "gemini-flash":   "google/gemini-2.0-flash-001",
+    "gemini-flash":   "google/google/gemini-2.0-flash-exp",
     "llama-3":        "meta-llama/llama-3.3-70b-instruct",
     "mistral":        "mistralai/mistral-large",
     "deepseek":       "deepseek/deepseek-v4-flash",
@@ -206,7 +206,7 @@ async def ai_scan_resume(
             if response.status_code == 402:
                 # Not enough credits — try with fewer tokens
                 if attempt == 0:
-                    payload["max_tokens"] = 800
+                    payload["max_tokens"] = 200
                     continue
                 else:
                     err = response.json()

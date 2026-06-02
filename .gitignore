@@ -60,3 +60,5 @@ dist/
 
 # Node modules (if frontend exists)
 node_modules/
+
+.history/

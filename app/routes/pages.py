@@ -18,3 +18,7 @@ async def results():
 @router.get("/history.html")
 def history_page():
     return FileResponse("app/templates/history.html")
+
+@router.get("/job_role.html")
+def job_role():
+    return FileResponse("app/templates/job_role.html")

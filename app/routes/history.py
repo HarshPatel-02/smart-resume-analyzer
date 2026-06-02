@@ -2,10 +2,8 @@ import os
 from app.core.config import RESULT_DIR
 import  json
 from fastapi import HTTPException,APIRouter
-from app.core.config import UPLOAD_DIR, RESUME_DIR
+from app.core.config import RESUME_DIR
 from  fastapi.responses import FileResponse
-
-
 
 router = APIRouter()
 

@@ -22,7 +22,7 @@ router = APIRouter()
 async def ai_scan_resume_endpoint(
     file:            UploadFile = File(...),
     job_description: str        = Form(""),
-    model:           str        = Form("claude-sonnet"),
+    model:           str        = Form("..."),
     analyze_github:  str        = Form("false"),
 ):
     file_path = None  # initialised here so finally block is safe
@@ -156,6 +156,12 @@ async def ai_scan_resume_endpoint(
     except HTTPException:
         raise
     except Exception as e:
+        error_msg = str(e)
+        if "402" in error_msg:
+            raise HTTPException(
+                status_code=402,
+                detail="OpenRouter credits are low. Reduce max_tokens or recharge credits."
+        )
         print(f"\n❌ UNEXPECTED ERROR: {e}")
         traceback.print_exc()
         raise HTTPException(500, detail=f"Unexpected error: {str(e)}")
