@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Role Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/indexstyle.css">
+  <style>
+    .main-content { padding: 25px; }
+    .card { border: none; border-radius: 12px; }
+    .card-header { border-radius: 12px 12px 0 0 !important; }
+    .role-item { display:flex; align-items:center; justify-content:space-between;
+      padding:10px 14px; border-radius:8px; background:#f8f9fa; margin-bottom:8px; }
+    .role-item:hover { background:#e9ecef; }
+  </style>
+</head>
+<body class="bg-light">
+<div class="container-fluid">
+  <div class="row min-vh-100">
+
+    <!-- Sidebar -->
+    <div class="col-md-3 sidebar d-none d-md-block">
+      <div class="brand"><i class="fas fa-file-search me-2"></i>RESUME-SCAN</div>
+      <nav class="nav flex-column">
+        <a class="nav-link" href="/"><i class="fas fa-home me-2"></i>Dashboard</a>
+        <a class="nav-link" href="/results.html"><i class="fas fa-chart-bar me-2"></i>Results</a>
+        <a class="nav-link" href="/history.html"><i class="fas fa-folder-open me-2"></i>Stored Results</a>
+        <a class="nav-link active" href="/job_role.html"><i class="fas fa-briefcase me-2"></i>Job Role</a>
+      </nav>
+    </div>
+
+    <!-- Main -->
+    <div class="col-md-9 main-content">
+
+      <!-- Add New Role Card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add Job Role</h4>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Job Role Name</label>
+            <input type="text" id="newRoleName" class="form-control" placeholder="e.g. Data Scientist">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Job Description</label>
+            <textarea id="newRoleDesc" rows="8" class="form-control"
+              placeholder="Paste full job description here..."></textarea>
+          </div>
+          <button class="btn btn-success" onclick="saveRole()">
+            <i class="fas fa-save me-2"></i>Save Job Role
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Roles Card -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="fas fa-list me-2"></i>Saved Job Roles</h5>
+          <span id="rolesCount" class="badge bg-secondary">0</span>
+        </div>
+        <div class="card-body" id="rolesContainer">
+          <p class="text-muted">Loading...</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Job Role</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editOldName">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Role Name</label>
+          <input type="text" id="editRoleName" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Job Description</label>
+          <textarea id="editRoleDesc" rows="10" class="form-control"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="updateRole()">
+          <i class="fas fa-save me-2"></i>Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let roles = [];
+
+async function loadRoles() {
+  try {
+    const res = await fetch('/api/job-roles');
+    roles = await res.json();
+  } catch(e) { roles = []; }
+  renderRoles();
+}
+
+function renderRoles() {
+  const container = document.getElementById('rolesContainer');
+  document.getElementById('rolesCount').textContent = roles.length;
+
+  if (!roles.length) {
+    container.innerHTML = `<div class="text-center py-4 text-muted">
+      <i class="fas fa-briefcase fa-3x mb-3"></i><p>No job roles saved yet.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = roles.map(r => `
+    <div class="role-item">
+      <div>
+        <strong>${r.name}</strong>
+        <div class="text-muted small">${r.description ? r.description.substring(0,80)+'…' : 'No description'}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary" onclick="openEdit('${escHtml(r.name)}')">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteRole('${escHtml(r.name)}')">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function escHtml(str) { return str.replace(/'/g, "\\'"); }
+
+async function saveRole() {
+  const name = document.getElementById('newRoleName').value.trim();
+  const desc = document.getElementById('newRoleDesc').value.trim();
+  if (!name) { alert('Please enter a role name.'); return; }
+
+  const res = await fetch('/api/job-roles', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, description: desc})
+  });
+  if (res.status === 409) { alert('This role already exists!'); return; }
+  if (!res.ok) { alert('Failed to save.'); return; }
+
+  document.getElementById('newRoleName').value = '';
+  document.getElementById('newRoleDesc').value = '';
+  alert('✅ Job Role saved!');
+  loadRoles();
+}
+
+function openEdit(name) {
+  const role = roles.find(r => r.name === name);
+  if (!role) return;
+  document.getElementById('editOldName').value = role.name;
+  document.getElementById('editRoleName').value = role.name;
+  document.getElementById('editRoleDesc').value = role.description;
+  new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+
+async function updateRole() {
+  const oldName = document.getElementById('editOldName').value;
+  const name = document.getElementById('editRoleName').value.trim();
+  const desc = document.getElementById('editRoleDesc').value.trim();
+  if (!name) { alert('Role name cannot be empty.'); return; }
+
+  const res = await fetch(`/api/job-roles/${encodeURIComponent(oldName)}`, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, description: desc})
+  });
+  if (!res.ok) { alert('Update failed.'); return; }
+  bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+  loadRoles();
+}
+
+async function deleteRole(name) {
+  if (!confirm(`Delete "${name}"?`)) return;
+  const res = await fetch(`/api/job-roles/${encodeURIComponent(name)}`, {method:'DELETE'});
+  if (!res.ok) { alert('Delete failed.'); return; }
+  loadRoles();
+}
+
+loadRoles();
+</script>
+</body>
+</html>
